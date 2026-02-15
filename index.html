@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ Snigdha's Food Adventure Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .food-collection {
+            padding: 20px;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #495057;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .food-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .food-tag {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.95em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .food-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .game-modes {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .mode-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: #f093fb;
+            box-shadow: 0 10px 20px rgba(240, 147, 251, 0.2);
+        }
+
+        .mode-card.selected {
+            border-color: #f5576c;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+        }
+
+        .mode-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .mode-title {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .mode-desc {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+
+        .action-area {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            text-align: center;
+        }
+
+        .result-box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 3px solid #e9ecef;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #495057;
+            transition: all 0.3s;
+        }
+
+        .result-box.spinning {
+            animation: spin 0.5s ease-in-out;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .rating-section {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .star {
+            font-size: 2.5em;
+            cursor: pointer;
+            color: #e9ecef;
+            transition: all 0.2s;
+        }
+
+        .star.active {
+            color: #ffc107;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+            color: #ffc107;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-food-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .add-food-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            font-size: 1em;
+        }
+
+        .add-food-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .achievement-pop {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🍜 Snigdha's Food Adventure</h1>
+            <p>Turn your meal decisions into an epic quest! 🎮</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalMeals">0</div>
+                <div class="stat-label">Total Meals</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streakCount">0</div>
+                <div class="stat-label">Current Streak 🔥</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgRating">0</div>
+                <div class="stat-label">Avg Rating ⭐</div>
+            </div>
+        </div>
+
+        <div class="food-collection">
+            <div class="section-title">
+                <span>🍽️ Snigdha's Kitchen</span>
+                <span id="foodCount" class="food-tag">10 items</span>
+            </div>
+            <div class="food-tags" id="foodTags"></div>
+            
+            <div class="add-food-form">
+                <input type="text" class="add-food-input" id="newFoodInput" placeholder="Add a new food (e.g., Pizza 🍕)" value="">
+                <button class="btn btn-secondary" onclick="addFood()">➕ Add</button>
+            </div>
+        </div>
+
+        <div class="game-modes" id="gameModes">
+            <div class="mode-card selected" onclick="selectMode('wheel')">
+                <div class="mode-emoji">🎡</div>
+                <div class="mode-title">Spin the Wheel</div>
+                <div class="mode-desc">Random pick with flair!</div>
+            </div>
+            <div class="mode-card" onclick="selectMode('duel')">
+                <div class="mode-emoji">⚔️</div>
+                <div class="mode-title">Food Duel</div>
+                <div class="mode-desc">Two foods enter, one wins!</div>
+            </div>
+            <div class="mode-card" onclick="selectMode('mystery')">
+                <div class="mode-emoji">📦</div>
+                <div class="mode-title">Mystery Box</div>
+                <div class="mode-desc">Surprise me!</div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <div class="result-box" id="resultBox">
+                🎮 Ready to play?
+            </div>
+            
+            <div id="duelOptions" style="display: none; margin-bottom: 20px;">
+                <div style="display: flex; gap: 20px; justify-content: center;">
+                    <button class="btn btn-secondary" id="duelOption1" onclick="selectDuelWinner(1)"></button>
+                    <button class="btn btn-secondary" id="duelOption2" onclick="selectDuelWinner(2)"></button>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="actionButton" onclick="playGame()">🎮 SPIN THE WHEEL</button>
+        </div>
+
+        <div class="rating-section" id="ratingSection" style="display: none;">
+            <h3>Rate your meal! ⭐</h3>
+            <div class="stars" id="starRating">
+                <span class="star" onclick="rateMeal(1)">☆</span>
+                <span class="star" onclick="rateMeal(2)">☆</span>
+                <span class="star" onclick="rateMeal(3)">☆</span>
+                <span class="star" onclick="rateMeal(4)">☆</span>
+                <span class="star" onclick="rateMeal(5)">☆</span>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.9em; color: #6c757d;">
+                Click a star to rate your last meal
+            </div>
+        </div>
+
+        <div style="padding: 20px; background: #f8f9fa;">
+            <div class="section-title">📜 Recent Meals</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let foods = [
+            "Pizza 🍕", "Burger 🍔", "Sushi 🍣", "Pasta 🍝", 
+            "Salad 🥗", "Tacos 🌮", "Noodles 🍜", "Rice Bowl 🍚",
+            "Sandwich 🥪", "Soup 🥣"
+        ];
+        
+        let foodHistory = [];
+        let streak = 0;
+        let currentMode = 'wheel';
+        let lastSelected = null;
+        let duelContenders = [];
+        let currentFood = null;
+        let achievements = [];
+
+        // Initialize the game
+        function init() {
+            updateFoodTags();
+            updateStats();
+            loadHistory();
+        }
+
+        // Update food tags display
+        function updateFoodTags() {
+            const container = document.getElementById('foodTags');
+            container.innerHTML = '';
+            foods.forEach((food, index) => {
+                const tag = document.createElement('span');
+                tag.className = 'food-tag';
+                tag.textContent = food;
+                tag.onclick = () => removeFood(index);
+                container.appendChild(tag);
+            });
+            document.getElementById('foodCount').textContent = foods.length + ' items';
+        }
+
+        // Add new food
+        function addFood() {
+            const input = document.getElementById('newFoodInput');
+            const newFood = input.value.trim();
+            if (newFood && !foods.includes(newFood)) {
+                foods.push(newFood);
+                updateFoodTags();
+                input.value = '';
+                showNotification('✨ New food added to your collection!', 'success');
+            } else if (foods.includes(newFood)) {
+                showNotification('❌ This food already exists!', 'error');
+            }
+        }
+
+        // Remove food
+        function removeFood(index) {
+            if (confirm(`Remove ${foods[index]} from your collection?`)) {
+                foods.splice(index, 1);
+                updateFoodTags();
+                showNotification('🗑️ Food removed', 'info');
+            }
+        }
+
+        // Select game mode
+        function selectMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            const button = document.getElementById('actionButton');
+            const duelOptions = document.getElementById('duelOptions');
+            
+            switch(mode) {
+                case 'wheel':
+                    button.textContent = '🎡 SPIN THE WHEEL';
+                    duelOptions.style.display = 'none';
+                    document.getElementById('resultBox').textContent = '🎮 Ready to spin?';
+                    break;
+                case 'duel':
+                    button.textContent = '⚔️ START DUEL';
+                    duelOptions.style.display = 'none';
+                    document.getElementById('resultBox').textContent = '⚔️ Click to start a food duel!';
+                    break;
+                case 'mystery':
+                    button.textContent = '📦 OPEN MYSTERY BOX';
+                    duelOptions.style.display = 'none';
+                    document.getElementById('resultBox').textContent = '📦 What will you get?';
+                    break;
+            }
+        }
+
+        // Main game play function
+        function playGame() {
+            if (foods.length === 0) {
+                showNotification('❌ Add some foods first!', 'error');
+                return;
+            }
+
+            switch(currentMode) {
+                case 'wheel':
+                    spinWheel();
+                    break;
+                case 'duel':
+                    startDuel();
+                    break;
+                case 'mystery':
+                    openMysteryBox();
+                    break;
+            }
+        }
+
+        // Spin the wheel
+        function spinWheel() {
+            const resultBox = document.getElementById('resultBox');
+            resultBox.classList.add('spinning');
+            
+            let spins = 0;
+            const spinInterval = setInterval(() => {
+                const randomFood = foods[Math.floor(Math.random() * foods.length)];
+                resultBox.textContent = randomFood;
+                spins++;
+                
+                if (spins > 10) {
+                    clearInterval(spinInterval);
+                    resultBox.classList.remove('spinning');
+                    const finalFood = foods[Math.floor(Math.random() * foods.length)];
+                    resultBox.textContent = '🎉 ' + finalFood + ' 🎉';
+                    currentFood = finalFood;
+                    
+                    streak++;
+                    updateStats();
+                    showRatingSection();
+                    
+                    if (streak >= 3) {
+                        showNotification(`🔥 ${streak} meal streak! You're on fire!`, 'achievement');
+                    }
+                    
+                    checkAchievements(finalFood);
+                }
+            }, 100);
+        }
+
+        // Start a food duel
+        function startDuel() {
+            if (foods.length < 2) {
+                showNotification('❌ Need at least 2 foods for a duel!', 'error');
+                return;
+            }
+            
+            duelContenders = [];
+            while (duelContenders.length < 2) {
+                const random = foods[Math.floor(Math.random() * foods.length)];
+                if (!duelContenders.includes(random)) {
+                    duelContenders.push(random);
+                }
+            }
+            
+            document.getElementById('resultBox').textContent = '⚔️ Choose your winner!';
+            document.getElementById('duelOption1').textContent = duelContenders[0];
+            document.getElementById('duelOption2').textContent = duelContenders[1];
+            document.getElementById('duelOptions').style.display = 'block';
+        }
+
+        // Select duel winner
+        function selectDuelWinner(choice) {
+            const winner = duelContenders[choice - 1];
+            document.getElementById('resultBox').textContent = '🏆 ' + winner + ' WINS! 🏆';
+            document.getElementById('duelOptions').style.display = 'none';
+            currentFood = winner;
+            
+            streak++;
+            updateStats();
+            showRatingSection();
+            
+            if (Math.random() < 0.3) {
+                showNotification(`🌟 ACHIEVEMENT: ${winner} Master!`, 'achievement');
+            }
+        }
+
+        // Open mystery box
+        function openMysteryBox() {
+            const resultBox = document.getElementById('resultBox');
+            resultBox.classList.add('spinning');
+            
+            setTimeout(() => {
+                resultBox.classList.remove('spinning');
+                const randomFood = foods[Math.floor(Math.random() * foods.length)];
+                
+                if (Math.random() < 0.2) {
+                    resultBox.textContent = '🌈 SPECIAL! ' + randomFood + ' 🌈';
+                    showNotification('✨ Rare find! ✨', 'achievement');
+                } else {
+                    resultBox.textContent = '📦 ' + randomFood;
+                }
+                
+                currentFood = randomFood;
+                streak++;
+                updateStats();
+                showRatingSection();
+            }, 1000);
+        }
+
+        // Show rating section
+        function showRatingSection() {
+            document.getElementById('ratingSection').style.display = 'block';
+            // Reset stars
+            document.querySelectorAll('.star').forEach(star => {
+                star.textContent = '☆';
+                star.classList.remove('active');
+            });
+        }
+
+        // Rate meal
+        function rateMeal(rating) {
+            if (!currentFood) {
+                showNotification('❌ No meal to rate!', 'error');
+                return;
+            }
+            
+            // Update stars
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.textContent = '★';
+                    star.classList.add('active');
+                } else {
+                    star.textContent = '☆';
+                    star.classList.remove('active');
+                }
+            });
+            
+            // Save to history
+            const meal = {
+                food: currentFood,
+                rating: rating,
+                date: new Date().toLocaleString()
+            };
+            foodHistory.unshift(meal);
+            
+            updateStats();
+            loadHistory();
+            
+            if (rating >= 4) {
+                showNotification(`💖 ${currentFood} is a new favorite!`, 'achievement');
+            }
+            
+            // Hide rating section after 2 seconds
+            setTimeout(() => {
+                document.getElementById('ratingSection').style.display = 'none';
+            }, 2000);
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalMeals').textContent = foodHistory.length;
+            document.getElementById('streakCount').textContent = streak;
+            
+            if (foodHistory.length > 0) {
+                const avg = foodHistory.reduce((sum, meal) => sum + meal.rating, 0) / foodHistory.length;
+                document.getElementById('avgRating').textContent = avg.toFixed(1);
+            }
+        }
+
+        // Load history display
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            foodHistory.slice(0, 5).forEach(meal => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <span>${meal.food}</span>
+                    <span>${'★'.repeat(meal.rating)}${'☆'.repeat(5-meal.rating)}</span>
+                `;
+                historyList.appendChild(div);
+            });
+            
+            if (foodHistory.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #6c757d;">No meals yet! Start playing! 🎮</div>';
+            }
+        }
+
+        // Check for achievements
+        function checkAchievements(food) {
+            const achievements = [
+                `🌟 First time trying ${food}!`,
+                `🎯 You're becoming a ${food} expert!`,
+                `👑 ${food} royalty!`
+            ];
+            
+            if (foodHistory.filter(m => m.food === food).length === 1) {
+                showNotification(achievements[0], 'achievement');
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type === 'achievement' ? 'achievement-pop' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
